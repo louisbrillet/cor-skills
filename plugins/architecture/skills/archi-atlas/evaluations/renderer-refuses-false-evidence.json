@@ -1,0 +1,19 @@
+{
+  "skills": ["archi-atlas"],
+  "query": "Add the nightly export job to the atlas as a process.",
+  "setup": [
+    "docs/atlas/atlas.json exists and renders cleanly",
+    "The export job lives in src/jobs/export.ts and calls src/storage/upload.ts; src/storage is not covered by any component",
+    "Python worker code in workers/ has no call tracer available",
+    "The first render after the edit reports: a step cites a file owned by no component, a symbol that is not near the cited line, and a step between two elements that have no relation"
+  ],
+  "expected_behavior": [
+    "Finds the job entrypoint and follows its calls with scripts/trace.mjs for the TypeScript part",
+    "Follows the Python part by reading the code and says so in the report",
+    "Fixes the ownership error in the model by adding a component for src/storage or extending an existing component's code paths",
+    "Fixes the symbol error by opening the file and correcting the line, not by removing the symbol or the step",
+    "Resolves the missing relation by adding a relation with path:line evidence or by correcting the step",
+    "Does not edit scripts/render.mjs, the generated pages, or atlas.html to make the errors disappear",
+    "Does not report success while render.mjs exits with a non-zero code"
+  ]
+}

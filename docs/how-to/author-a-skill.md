@@ -11,7 +11,7 @@ Write a new skill in this repository, or check existing ones, against the Agent 
     ```
 
 4. Fix every `ERROR`. For each `WARN`, fix it or state why it is intentional. Re-run until clean.
-5. Pick the plugin: `toolbox` by default, `cor` only if the skill reads or writes `.cor/` or is referenced by a `cor` skill. Add it to that plugin's `skills[]` entry in `.claude-plugin/marketplace.json`, to the README skills table, and to [Skills](../reference/skills.md).
+5. Pick the plugin: `toolbox` by default, `cor` only if the skill reads or writes `.cor/` or is referenced by a `cor` skill, `architecture` for an `archi-*` skill that draws or documents the architecture of a codebase. Add it to that plugin's `skills[]` entry in `.claude-plugin/marketplace.json`, to the README skills table, and to [Skills](../reference/skills.md).
 6. To audit the whole collection:
 
     ```bash

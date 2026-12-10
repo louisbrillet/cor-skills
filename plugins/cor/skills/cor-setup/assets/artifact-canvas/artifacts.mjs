@@ -2,10 +2,11 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 // Viewable artifacts: .cor/ plans and research (cor-plan, cor-research) and
-// docs/ maps (feature-map, codebase-map). Names mirror what those skills write.
+// docs/ maps (feature-map, codebase-map). Names mirror what those skills write:
+// codebase-map writes its C4 pages under docs/architecture/.
 const PLAN_RE = /^plan(?:_\d+_[A-Za-z0-9_-]+)?\.md$/;
 const RESEARCH_RE = /^research_[A-Za-z0-9_-]+\.md$/;
-const MAP_RE = /^(?:feature-map|codebase-map)(?:\/[A-Za-z0-9_-]+)?\.md$/;
+const MAP_RE = /^(?:feature-map(?:\/[A-Za-z0-9_-]+)?|architecture\/(?:index|containers|components\/[a-z0-9-]+))\.md$/;
 const CONF_RE = /\b(EXTRACTED|INFERRED|AMBIGUOUS)\b/;
 const TASK_RE = /^\s*- \[( |x|X)\] (T\d+)\s*[:\-—]\s*(.*)$/;
 const TAG_RE = /\[(unit|integration|UAT)\]/gi;
@@ -25,7 +26,7 @@ export function kindOf(name) {
   return null;
 }
 
-const SUPPORTED = "Supported: .cor/plan.md, .cor/plan_<N>_<slug>.md, .cor/research_<slug>.md, docs/feature-map.md, docs/feature-map/<slug>.md, docs/codebase-map.md";
+const SUPPORTED = "Supported: .cor/plan.md, .cor/plan_<N>_<slug>.md, .cor/research_<slug>.md, docs/feature-map.md, docs/feature-map/<slug>.md, docs/architecture/index.md, docs/architecture/containers.md, docs/architecture/components/<id>.md";
 
 /** Resolves a user-supplied artifact path to an absolute file inside <root>/.cor/ or <root>/docs/. */
 export function resolveArtifact(root, input) {
@@ -39,8 +40,8 @@ export function resolveArtifact(root, input) {
     if (!kind || kind === "map") throw new ArtifactError("unsupported-artifact", SUPPORTED);
     return { kind, name, rel: `.cor/${name}`, abs: path.join(root, ".cor", name) };
   }
-  const m = /^docs\/((?:feature-map|codebase-map)(?:\/[A-Za-z0-9_-]+)?\.md)$/.exec(rel);
-  if (!m) throw new ArtifactError("invalid-path", SUPPORTED);
+  const m = /^docs\/(.+)$/.exec(rel);
+  if (!m || !MAP_RE.test(m[1])) throw new ArtifactError("invalid-path", SUPPORTED);
   return { kind: "map", name: m[1], rel, abs: path.join(root, ...rel.split("/")) };
 }
 
@@ -231,9 +232,9 @@ export function parseResearch(text) {
   };
 }
 
-/** Parses the `<!-- feature-map:meta ... -->` or `<!-- codebase-map:meta ... -->` header. */
+/** Parses the `<!-- feature-map:meta ... -->` header. */
 function parseMeta(text) {
-  const m = /<!--\s*(?:feature|codebase)-map:meta\s*\n([\s\S]*?)-->/.exec(text);
+  const m = /<!--\s*feature-map:meta\s*\n([\s\S]*?)-->/.exec(text);
   const meta = {};
   if (!m) return meta;
   for (const line of m[1].split(/\r?\n/)) {
@@ -256,7 +257,7 @@ function tableRows(lines) {
 export function parseMap(text, rel) {
   const { title, sections: secs } = sections(text);
   const meta = parseMeta(text);
-  const isFeature = /feature-map/.test(rel);
+  const isFeature = /^docs\/feature-map/.test(rel);
   const capabilities = [];
   const flags = [];
   const other = [];
@@ -300,7 +301,7 @@ export function parseMap(text, rel) {
     other.push({ heading: s.heading, html: renderMarkdown(s.lines.join("\n")) });
   }
   const counts = {};
-  const countsLine = text.split(/\r?\n/).find((l) => /^(Capabilities|Packages):\s*\d+/.test(l)) ?? "";
+  const countsLine = text.split(/\r?\n/).find((l) => /^(Capabilities|People):\s*\d+/.test(l)) ?? "";
   for (const m of countsLine.matchAll(/([A-Za-z ]+?):\s*(\d+)/g)) counts[m[1].trim().toLowerCase()] = Number(m[2]);
   return {
     kind: "map",
@@ -333,16 +334,16 @@ export async function loadArtifact(root, ref) {
 
 async function listMapFiles(root) {
   const out = [];
-  for (const base of ["feature-map", "codebase-map"]) {
+  const add = async (dir, ok) => {
     try {
-      await fs.stat(path.join(root, "docs", `${base}.md`));
-      out.push(`docs/${base}.md`);
+      for (const n of (await fs.readdir(path.join(root, "docs", dir))).sort()) if (ok.test(n)) out.push(path.posix.join("docs", dir, n));
     } catch {}
-    try {
-      const names = await fs.readdir(path.join(root, "docs", base));
-      for (const n of names.sort()) if (/^[A-Za-z0-9_-]+\.md$/.test(n)) out.push(`docs/${base}/${n}`);
-    } catch {}
-  }
+  };
+  await add("", /^feature-map\.md$/);
+  await add("feature-map", /^[A-Za-z0-9_-]+\.md$/);
+  await add("architecture", /^index\.md$/);
+  await add("architecture", /^containers\.md$/);
+  await add("architecture/components", /^[a-z0-9-]+\.md$/);
   return out;
 }
 

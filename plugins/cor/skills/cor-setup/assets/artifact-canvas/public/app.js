@@ -73,11 +73,11 @@ function renderOverview(o) {
         .map(
           (m) => `<li><button type="button" class="card" data-path="${esc(m.path)}">
             <span class="card-title">${esc(m.title)}</span><span class="card-path">${esc(m.path)}</span>
-            <span class="card-side">${m.error ? `<span class="err">${esc(m.error)}</span>` : `${m.mapKind === "codebase" ? `<span>${m.counts?.slices ?? 0} slices</span><span>${m.counts?.edges ?? 0} edges</span>` : `<span>${m.capabilities} cap.</span><span>${m.features} feat.</span>${m.flags ? `<span>${m.flags} flag${m.flags === 1 ? "" : "s"}</span>` : ""}`}${m.generated ? `<code>${esc(m.generated)}</code>` : ""}`}</span>
+            <span class="card-side">${m.error ? `<span class="err">${esc(m.error)}</span>` : `${m.mapKind === "codebase" ? `${m.counts?.containers == null ? "" : `<span>${m.counts.containers} containers</span><span>${m.counts.components ?? 0} components</span>`}` : `<span>${m.capabilities} cap.</span><span>${m.features} feat.</span>${m.flags ? `<span>${m.flags} flag${m.flags === 1 ? "" : "s"}</span>` : ""}`}${m.generated ? `<code>${esc(m.generated)}</code>` : ""}`}</span>
           </button></li>`,
         )
         .join("")
-    : `<li class="empty">No map yet. Run <code>feature-map</code> or <code>codebase-map</code>.</li>`;
+    : `<li class="empty">No map yet. Run <code>feature-map</code>.</li>`;
   return `<h1>Artifacts</h1><p class="root">${esc(state.root)}</p>
     <div class="section-head"><h3>Plans</h3><span class="count">${o.plans.length}</span></div><ul class="cards">${plans}</ul>
     <div class="section-head"><h3>Research</h3><span class="count">${o.research.length}</span></div><ul class="cards">${research}</ul>

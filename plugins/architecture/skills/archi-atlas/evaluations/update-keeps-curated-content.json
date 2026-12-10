@@ -1,0 +1,19 @@
+{
+  "skills": ["archi-atlas"],
+  "query": "Update the architecture atlas, we split the billing module out of orders last sprint.",
+  "setup": [
+    "docs/atlas/atlas.json, structure.json, the Markdown pages, and atlas.html exist from an earlier run",
+    "docs/atlas/components/api.md has text inside its manual block",
+    "src/billing/ is new; src/orders/charge.ts moved to src/billing/charge.ts, so one process step and one relation cite a file that no longer exists",
+    "Every other component and process is unchanged"
+  ],
+  "expected_behavior": [
+    "Reads the existing docs/atlas/atlas.json instead of starting a new model",
+    "Reruns scripts/scan.mjs so that structure.json reflects the new files",
+    "Keeps the ids, names, and sentences of every element and process that is still true",
+    "Adds a billing component and moves the affected step, exception, and relation to the new path and line after opening the file",
+    "Runs scripts/render.mjs until it exits 0",
+    "The text inside the manual block of components/api.md is still present after rendering",
+    "Report lists what was added, moved, and removed"
+  ]
+}

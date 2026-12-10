@@ -20,6 +20,7 @@ python plugins/toolbox/skills/authoring-skills/scripts/validate_skill.py plugins
 
 Exit codes: `0` no ERROR, `1` at least one ERROR. WARN never fails the run.
 
+
 ## check_docs.py
 
 Path: `plugins/cor/skills/cor-docs/scripts/check_docs.py`. Python 3, standard library only.

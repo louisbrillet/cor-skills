@@ -40,7 +40,7 @@ function readJson(req) {
 }
 
 // Directories holding viewable artifacts, relative to the repo root.
-const WATCHED = [".cor", "docs", "docs/feature-map", "docs/codebase-map"];
+const WATCHED = [".cor", "docs", "docs/feature-map", "docs/architecture", "docs/architecture/components"];
 
 /**
  * Watches artifact directories for changes. Uses fs.watch when available plus

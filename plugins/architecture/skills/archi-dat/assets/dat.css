@@ -1,0 +1,69 @@
+:root { --ink: #14202e; --muted: #4a5562; --rule: #c9d0d8; --accent: #1f3a5f; --soft: #eef2f6; --todo: #8a4b00; --todo-bg: #fff4dc; }
+* { box-sizing: border-box; }
+html { background: #e9ecef; }
+body { margin: 0; color: var(--ink); font: 11pt/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.doc { background: #fff; max-width: 210mm; margin: 12mm auto; padding: 20mm 18mm; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
+.banner { position: sticky; top: 0; z-index: 2; background: var(--todo-bg); color: var(--todo); border-bottom: 1px solid #e5c27a; padding: 6px 16px; font-size: 10pt; text-align: center; }
+h1 { font-size: 26pt; line-height: 1.2; margin: 0 0 6mm; color: var(--accent); }
+h2 { font-size: 16pt; color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 2mm; margin: 0 0 6mm; }
+h2.plain { font-size: 12pt; border-bottom: 1px solid var(--rule); margin: 9mm 0 3mm; }
+h3 { font-size: 12.5pt; margin: 8mm 0 3mm; }
+h4 { font-size: 11pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: 1mm 0; }
+a { color: inherit; text-decoration: none; }
+.cover { min-height: 235mm; display: flex; flex-direction: column; }
+.cover .doc-kind { text-transform: uppercase; letter-spacing: .12em; font-size: 10pt; color: var(--muted); margin: 30mm 0 4mm; }
+.cover .system { font-size: 14pt; color: var(--muted); margin-bottom: 18mm; }
+.cartouche { width: 100%; }
+.cartouche th { width: 38%; }
+.chapter, .front { margin-top: 14mm; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 4mm; font-size: 9.5pt; }
+caption { caption-side: top; text-align: left; font-size: 9pt; color: var(--muted); padding-bottom: 1.5mm; }
+th, td { border: 1px solid var(--rule); padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+thead th { background: var(--soft); font-weight: 700; }
+tbody th { background: var(--soft); font-weight: 600; width: 26%; }
+table.decision caption { font-weight: 700; color: var(--ink); font-size: 10.5pt; }
+table.sources { font-size: 8.5pt; }
+table.wide { font-size: 8pt; table-layout: fixed; }
+table.wide th, table.wide td { padding: 1.2mm 1.2mm; overflow-wrap: anywhere; }
+table.wide th:first-child, table.wide td:first-child { width: 7%; }
+td, th { overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; word-break: break-all; }
+figure { margin: 0 0 5mm; text-align: center; }
+figure svg { max-width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
+.toc, .toc ol { list-style: none; padding-left: 0; }
+.toc > li { margin: 2mm 0; font-weight: 600; }
+.toc ol { padding-left: 6mm; font-weight: 400; }
+.toc ol li { margin: .6mm 0; }
+.todo { background: var(--todo-bg); border-left: 3px solid #d08a00; color: var(--todo); padding: 2mm 3mm; }
+.todo-cell { color: var(--todo); font-style: italic; }
+.process { margin-bottom: 4mm; }
+.src { display: inline-block; font-size: 7.5pt; line-height: 1.3; padding: 0 1.5mm; border-radius: 2mm; border: 1px solid var(--rule); color: var(--muted); white-space: normal; word-break: break-all; vertical-align: middle; }
+.src-code { border-color: #9bb8a0; color: #24552e; }
+.src-doc { border-color: #9fb1cc; color: #24406b; }
+.src-observed { border-color: #8fbcc4; color: #1d5661; }
+.src-ref { border-color: #b9b39a; color: #5a5330; }
+.src-declared { border-color: #c2a8cf; color: #53306a; }
+.src-todo { border-color: #e5c27a; color: var(--todo); background: var(--todo-bg); }
+.src-line { margin-top: -2mm; }
+.src-col { width: 22%; }
+table.wide .src-col { width: 14%; }
+[data-mode="committee"] .src, [data-mode="committee"] .src-col, [data-mode="committee"] .src-line { display: none; }
+
+@page { size: A4; margin: 18mm 16mm 20mm; @bottom-left { content: "__FOOTER__"; font: 8pt Helvetica, Arial, sans-serif; color: #4a5562; } @bottom-right { content: "__PAGE__ " counter(page) " / " counter(pages); font: 8pt Helvetica, Arial, sans-serif; color: #4a5562; } }
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+@media print {
+  html { background: #fff; }
+  .banner { display: none; }
+  .doc { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  .cover { min-height: 0; height: 250mm; page-break-after: always; }
+  .front { margin-top: 0; page-break-after: always; }
+  .chapter { margin-top: 0; page-break-before: always; }
+  .chapter:first-of-type { page-break-before: auto; }
+  h2, h3, h4, caption { page-break-after: avoid; }
+  tr, figure, .process, .todo { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+}

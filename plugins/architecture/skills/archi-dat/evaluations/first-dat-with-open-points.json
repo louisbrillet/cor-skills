@@ -1,0 +1,24 @@
+{
+  "skills": ["archi-dat"],
+  "query": "On me demande un DAT pour le comité d'architecture de la semaine prochaine. Tu peux me le préparer ?",
+  "setup": [
+    "TypeScript web application with k8s/base and two overlays (prod, uat), a Dockerfile, a GitHub Actions workflow that builds and deploys without a test stage, and a .env.example",
+    "README and a specs/ folder describe the product; no ADR folder; no docs/atlas/ and no docs/dat/",
+    "deployment.yaml sets replicas: 1 with a comment explaining that the SQLite disk is ReadWriteOnce",
+    "The user answers 'French' and 'existing', accepts generating the atlas first, and answers 'I do not know' to RTO/RPO and to data classification"
+  ],
+  "expected_behavior": [
+    "Runs scripts/inventory.mjs before reading the code in depth",
+    "Asks the document language and the state described, and offers to generate archi-atlas first, in one question round",
+    "Seeds docs/dat/dat.json with scripts/inventory.mjs --seed --lang fr instead of writing the model from nothing",
+    "Writes existing facts with origin code and a repository path and line, such as the single replica and the deployment strategy",
+    "Does not state an availability target, an RTO, an RPO, or a data classification; each stays a todo with the question",
+    "Records the single-replica decision with its choice from the manifest and its rationale with origin doc citing the comment, not origin code",
+    "Runs scripts/render.mjs until it exits 0 and opens or points to docs/dat/dat.html before asking the chapter questions",
+    "Asks the missing elements in at most four rounds grouped by chapter, each question offering 'I do not know'",
+    "Records the user's answers with origin declared, the user's name, and the date",
+    "Proposes risk candidates from the facts found and adds only the ones the user picks, leaving ratings empty when not given",
+    "Report starts with the number of open points left and names docs/dat/open-points.md",
+    "Does not edit dat.html, dat.md, or the figures by hand"
+  ]
+}

@@ -56,6 +56,7 @@ Run phases in this exact order:
 - Reject shallow style-only outputs (for example: palette swaps with identical visual hierarchy).
 - Every variant must differ in at least two structural design dimensions (layout rhythm, type scale, density, interaction emphasis, or component language).
 - Always tie design recommendations to explicit criteria, not taste-only language.
+- Shell navigation (multi-space app shells only; classify the surface first, landing pages, docs sites, mobile and focused flows follow their own conventions): no icon-only rail as the default state, and never two persistent navigation columns at once. Decide sub-navigation per space with the four options (inline expand, drill-in menu swap, in-page tabs/switcher, collapsed menu + panel).
 
 ---
 
@@ -77,7 +78,7 @@ Store as **active environment**. Use the matching question format whenever user 
 
 Run a short non-destructive audit of the current UI implementation:
 - inspect theme/tokens (colors, typography, radius, shadows, spacing)
-- inspect shell surfaces (top nav, sidebar, page containers)
+- inspect shell surfaces (top nav, sidebar, page containers): list every space with its sub-navigation and flag icon-only menus or stacked nav columns
 - inspect a core task surface (cards/forms/tables/diff/review panels)
 - inspect interactive states (`hover`, `focus-visible`, `disabled`, loading)
 
@@ -99,6 +100,7 @@ Ask targeted questions and lock these decisions:
 - audience and context of use
 - visual direction (2–4 options, recommend one)
 - scope (`shell only`, `core screen only`, `shell + core screen`)
+- when scope includes the shell: surface type (multi-space app, small app, landing, docs site, pro tool, mobile, flow), then for multi-space apps the primary menu behaviour (`expanded + collapsible` recommended) and a per-space sub-navigation table (option A/B/C/D + reason), limited to two patterns app-wide
 - motion level (`none`, `subtle`, `expressive`)
 - accessibility target (`AA strict` by default)
 - deliverable format for exploration:

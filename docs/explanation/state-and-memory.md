@@ -20,6 +20,6 @@ Notes are scoped. A rule that applies to one module goes into a path-scoped file
 
 ## Token cost as a design constraint
 
-Every line in an instruction file or skill is paid on every load. This drives several choices: `token-caveman` compresses responses, skills keep `SKILL.md` under 500 lines and move bulk material to references, and notes are archived or split when they grow.
+Every line in an instruction file or skill is paid on every load. This drives several choices: skills keep `SKILL.md` under 500 lines and move bulk material to references, and notes are archived or split when they grow.
 
 See also: [Project files](../reference/project-files.md), [How to resume interrupted work](../how-to/resume-work.md).

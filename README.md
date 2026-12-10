@@ -15,16 +15,16 @@ There is also a meta dimension: the harness remembers. After each task, COR writ
 - **Lightweight** — no added infrastructure. Structured workflow, not rigid one. No opinions on your stack, tooling, or memory setup.
 - **Adaptable** — stack-detected defaults you override at setup. Plan storage (markdown / memory / session) is your choice.
 - **Transparent** — gotchas and best practices written to your native instruction file after each task. Plain text you own; nothing hidden.
-- **Token-efficient** — `token-caveman` (in the `toolbox` plugin) cuts ~75% response verbosity without losing technical content.
 
 ## Install
 
-The repository is a plugin marketplace with two plugins:
+The repository is a plugin marketplace with three plugins:
 
 | Plugin    | Contents                                                                                   |
 | --------- | ------------------------------------------------------------------------------------------ |
 | `cor`     | The CodingOnRails workflow: setup, think, research, plan, code, test, work router, plus the design, review, refactor and docs phases |
-| `toolbox` | Standalone engineer helpers with no dependency on the workflow: `show-me`, `token-caveman`, `authoring-skills`, `feature-map`, `feature-flag`, `feature-unflag`, `codebase-map`, `smart-commit`, `cap-screen-recording` |
+| `toolbox` | Standalone engineer helpers with no dependency on the workflow: `show-me`, `authoring-skills`, `feature-map`, `feature-flag`, `feature-unflag`, `smart-commit` |
+| `architecture` | Architecture views and documents of any codebase: `archi-atlas`, `archi-dat` |
 
 Any agent via the `skills` CLI (asks which skills and agents to install to):
 
@@ -38,6 +38,7 @@ Claude Code:
 claude plugin marketplace add louisbrillet/cor-skills
 claude plugin install cor@cor-skills
 claude plugin install toolbox@cor-skills   # optional
+claude plugin install architecture@cor-skills   # optional
 ```
 
 GitHub Copilot CLI (also browsable from Customize in VS Code and the Copilot app):
@@ -46,6 +47,7 @@ GitHub Copilot CLI (also browsable from Customize in VS Code and the Copilot app
 copilot plugin marketplace add louisbrillet/cor-skills
 copilot plugin install cor@cor-skills
 copilot plugin install toolbox@cor-skills   # optional
+copilot plugin install architecture@cor-skills   # optional
 ```
 
 Plugin skills are namespaced: `/cor:cor-think`, `/toolbox:show-me`.
@@ -86,14 +88,18 @@ To stay on the old layout: `npx skills add louisbrillet/cor-skills@v0.1.0`.
 | Skill              | Status | What it does                                                                                                   |
 | ------------------ | ------ | -------------------------------------------------------------------------------------------------------------- |
 | `show-me`          | beta   | Explains the current topic visually: pseudocode, call/component/file trees, Mermaid, diff sketches, or one HTML artifact |
-| `token-caveman`    | stable | Ultra-compressed response mode — cuts token usage ~75% by dropping filler while preserving technical accuracy  |
 | `authoring-skills` | stable | Authors and audits skills against the Agent Skills best practices; ships a validator script                    |
 | `feature-map`      | beta   | Maps capabilities and features (entrypoints, modules per layer, tests, flags) of any codebase into `docs/feature-map.md` with Mermaid |
 | `feature-flag`     | beta   | Plans gating a mapped feature behind a flag: detects or proposes the provider, picks the gate boundary, defines the contract, hands off to `cor-code` |
 | `feature-unflag`   | beta   | Plans flag removal in keep-on, keep-off, or delete mode with a complete reference list and confirmed deletion set; hands off to `cor-code` |
-| `codebase-map`     | beta   | Architectural map in `docs/codebase-map.md`: layers x slices import graph with violations, context view, capability overlay, health table |
 | `smart-commit`     | beta   | Turns pending work into atomic commits grouped by intent, excludes secrets and build noise, matches the repo's message style |
-| `cap-screen-recording` | beta | Records, edits (background, rounding, zooms) and exports screen-recording demos (MP4/GIF) on macOS with the Cap CLI, into `media/` |
+
+### `architecture` plugin
+
+| Skill              | Status | What it does                                                                                                   |
+| ------------------ | ------ | -------------------------------------------------------------------------------------------------------------- |
+| `archi-atlas`      | beta   | Architecture atlas in `docs/atlas/`: C4 levels, processes replayed step by step with errors and edge cases, and measured import structure with drift, linked through file paths; Markdown + Mermaid pages and one interactive HTML page |
+| `archi-dat`        | beta   | Technical architecture document (DAT) in `docs/dat/` for an architecture committee: drafts what the repository proves, asks the rest chapter by chapter, marks the origin of every statement; HTML with A4 print layout, Markdown export, open-points checklist |
 
 `beta` skills may change structure or behavior without backward-compatibility guarantees.
 

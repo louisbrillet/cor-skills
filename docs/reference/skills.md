@@ -4,7 +4,7 @@ Every skill shipped under `plugins/<plugin>/skills/`, with its plugin, invocatio
 
 ## Overview
 
-Two plugins. `cor` is the workflow and everything that reads or writes `.cor/`. `toolbox` holds standalone helpers with no dependency on the workflow. A new skill goes to `toolbox` unless it reads or writes `.cor/` or is referenced by a `cor` skill.
+Three plugins. `cor` is the workflow and everything that reads or writes `.cor/`. `toolbox` holds standalone helpers with no dependency on the workflow. `architecture` holds the `archi-*` skills that draw or document the architecture of a codebase. A new skill goes to `toolbox` unless it reads or writes `.cor/` or is referenced by a `cor` skill, or is an `archi-*` architecture skill.
 
 | Skill | Plugin | Phase | Slash command | Status |
 | --- | --- | --- | --- | --- |
@@ -22,14 +22,13 @@ Two plugins. `cor` is the workflow and everything that reads or writes `.cor/`. 
 | `ux-frameworks` | `cor` | Any | - | beta |
 | `ui-design-system-principles` | `cor` | Any UI work | - | beta |
 | `show-me` | `toolbox` | Any | `/toolbox:show-me` | beta |
-| `token-caveman` | `toolbox` | Always | `/toolbox:token-caveman` | stable |
 | `authoring-skills` | `toolbox` | Meta | - | stable |
 | `feature-map` | `toolbox` | Any | `/toolbox:feature-map` | beta |
 | `feature-flag` | `toolbox` | Plan | `/toolbox:feature-flag` | beta |
 | `feature-unflag` | `toolbox` | Plan | `/toolbox:feature-unflag` | beta |
-| `codebase-map` | `toolbox` | Any | `/toolbox:codebase-map` | beta |
+| `archi-atlas` | `architecture` | Any | `/architecture:archi-atlas` | beta |
+| `archi-dat` | `architecture` | Any | `/architecture:archi-dat` | beta |
 | `smart-commit` | `toolbox` | After Code | `/toolbox:smart-commit` | beta |
-| `cap-screen-recording` | `toolbox` | Any | `/toolbox:cap-screen-recording` | beta |
 
 Slash commands are `/<plugin>:<skill>` when installed as a plugin (Claude Code, Copilot CLI). Skills installed with `npx skills` are invoked by skill name. Status comes from the `status` frontmatter field. `beta` skills declare `stability: experimental` and may change without backward compatibility.
 
@@ -117,9 +116,6 @@ Router. Requires `.cor/config.md`. Reads plans and `research_*.md`, prints a `CO
 | Only pending test tasks | `cor-test` |
 | All tasks done | reports done |
 
-## token-caveman
-
-Response style that drops articles, filler, and pleasantries while keeping technical terms, code, and error messages exact. Switches back to full sentences for security warnings, irreversible actions, and order-sensitive steps.
 
 ## authoring-skills
 
@@ -137,6 +133,8 @@ Fixed phase order: Audit, Brief, Variant Generation, Scoring, Narrowing, Hand-of
 | Iteration mode | `manual` (default), `auto` |
 
 Outputs: three variants in `.cor/design-lab/`, a scorecard, a decision log, and a hand-off for `cor-plan`. Templates: `templates/ui-style-lab.html`, `templates/scorecard-template.md`, `templates/decision-log-template.md`, `templates/handoff-template.md`.
+
+When scope includes the shell, the brief first classifies the surface (multi-space app, landing, docs site, mobile, flow); for multi-space apps it locks the primary menu behaviour (expanded and collapsible by default) and one sub-navigation option per space.
 
 ## cor-refacto
 
@@ -236,19 +234,81 @@ Plan-only. Reads the `## Flags` table of `docs/feature-map.md`. Deletes nothing.
 
 Reference search covers exact key, generated aliases, accessor imports, config, infra, tests, docs (`references/reference-finding.md`). Exclusive module test: absent from every other feature block and no import from outside the feature. Post-removal simplifications mirror stale-flag cleanup (constant conditions, unused imports, empty enums). Persistence is never deleted; a deprecation note is added. The full deletion list is confirmed before the plan is saved. Separate file `.cor/plan_<N>_unflag_<slug>.md`.
 
-## codebase-map
 
-Builds `docs/codebase-map.md` from an import graph.
 
-| Section | Content |
+
+## archi-atlas
+
+Builds an architecture atlas under `docs/atlas/` from one model with three parts linked through file paths. Requires Node 18 or later; installs nothing. Writes to its own directory.
+
+| File | Written by | Content |
+| --- | --- | --- |
+| `structure.json` | `scripts/scan.mjs` | files, imports between files, external packages, entrypoints, cycles |
+| `atlas.json` | the agent | C4 elements, relations with evidence, processes with steps and exceptions |
+| `index.md`, `containers.md`, `components/<id>.md` | `scripts/render.mjs` | C4 levels 1 to 3 as Mermaid flowcharts, with breadcrumbs, zoom links, and code links |
+| `processes/<id>.md` | `scripts/render.mjs` | one process as a Mermaid sequence diagram, its steps, its errors and edge cases |
+| `structure.md` | `scripts/render.mjs` | metrics per component, cycles, drift, entrypoints |
+| `atlas.html` | `scripts/render.mjs` | self-contained interactive page; opens from `file://` |
+
+A component owns the files under its `code` paths. The renderer attaches every scanned file, process step, and exception to its owner, which gives:
+
+| Result | Meaning |
 | --- | --- |
-| Layers | layer, role, slice and file counts |
-| View A | `flowchart` with one `subgraph` per layer, one node per slice; upward imports `classDef bad`, same-layer cross imports `classDef warn`, cycles `classDef cycle` |
-| View B | context: internal units and external systems (databases, queues, HTTP APIs) with the package that proved each |
-| View C | capability overlay joining `docs/feature-map.md` features to slices; omitted without a feature map |
-| Health | per slice: files, fan-in, fan-out, cycles, upward, cross, external, tests |
+| Metrics per component | files, lines, imported by, imports, entrypoints, in a cycle |
+| Imports without a declared relation | the code imports across two components and the model declares nothing that way |
+| Declared relations without an import | a relation inside one container that no import supports |
+| Files outside every component | source files in a container that no component covers |
+| Reach of an entrypoint | components reached by imports, 3 levels from the entrypoint file |
 
-Layout detection: `fsd`, `layered`, `domain-first`, `go-packages`, `python-packages`, `mixed`. Extractors only when installed (`dependency-cruiser`, `pydeps`, `go list`, `cargo metadata`, steiger for FSD violations); otherwise import grep per language (`references/graph-extraction.md`). Diagrams under 40 nodes; `flowchart` only. Idempotent update with a manual block.
+| Control in `atlas.html` | Effect |
+| --- | --- |
+| System context, Containers, a box with + | C4 levels; select a box or an arrow for description, evidence, and metrics |
+| Light a process | lights the path of a process on the current C4 level |
+| Real imports instead of declared relations | swaps declared relations for measured imports on the same diagram |
+| Processes | step-by-step player (play, pause, previous, next, select a step or a box); each step shows its function |
+| Errors and edge cases | inserts each case after its step, with the line that handles it |
+| Structure | import graph between components, entrypoint reach, drift tables |
+| Theme | light or dark; follows the system by default |
+
+`scripts/scan.mjs` extracts imports for JS/TS, Python, and Go; other languages are counted without imports. `scripts/trace.mjs` prints the call tree of a TypeScript or JavaScript function using the compiler in the target repository's `node_modules` (exit code 2 when absent); `--guards` lists the throw, catch, and early-return lines of each function. `scripts/render.mjs` checks every path, line, and symbol, refuses a step whose file has no owner or whose two elements have no relation, and writes nothing on any error; `--check` validates only. Manual blocks in the Markdown pages are kept on update. Model fields: `references/model.md`.
+
+## archi-dat
+
+Writes a technical architecture document (DAT, Document or Dossier d'Architecture Technique) under `docs/dat/` for an architecture committee. Requires Node 18 or later; installs nothing. Uses the `archi-atlas` model when it exists, offers to generate it otherwise, and works without it.
+
+| Step | Behavior |
+| --- | --- |
+| Inventory | `scripts/inventory.mjs` lists documents, specs, decision records, architecture models, deployment files, pipelines, example env files (names only), and manifests; prints coverage by chapter and deployment facts with `path:line` |
+| Frame | one question round: document language (`fr` or `en`), state described (existing, target, or both), whether to generate the atlas first, organisation template |
+| Seed | `inventory.mjs --seed --lang <fr|en>` writes `dat.json` with people, externals, containers, flows, and processes taken from the atlas |
+| Base | the agent writes each chapter from what the files prove and leaves a `todo` with the question for the rest |
+| Questions | at most four rounds grouped by chapter; every question offers "I do not know"; answers are compared with the repository before being recorded |
+| Render | `scripts/render.mjs` validates and writes the draft; `--committee` writes the committee version |
+
+Every statement carries its origin:
+
+| Origin | Meaning | Checked |
+| --- | --- | --- |
+| `code` | found in the code or configuration of the repository | path exists, line in range |
+| `doc` | taken from a document of the repository | path exists, line in range |
+| `observed` | read on the running platform with a read-only command, on the user's request | system and date present |
+| `ref` | taken from a published external document | URL and date present |
+| `declared` | stated by a person | name present |
+| `todo` | not known yet | question present; listed as an open point |
+
+A decision's rationale cannot have origin `code`: the code shows the choice, not the reason.
+
+| File | Content |
+| --- | --- |
+| `dat.json` | the model; the only file edited |
+| `dat.html` | self-contained document: cover, approval table, version history, numbered contents, chapters, annex of sources; A4 print layout with reference, version, and page numbers |
+| `dat.md` | the same content in Markdown |
+| `figures/*.svg` | context, containers, deployment, numbered flows |
+| `open-points.md` | unanswered questions as a checklist, by chapter |
+
+Default plan, 12 chapters: purpose, context and stakes, non-functional requirements, functional architecture, application architecture, data architecture, technical architecture and deployment, flow matrix, security, operations, architecture decisions, risks and roadmap. An organisation template replaces it through `plan` in the model. Optional sections without content are left out.
+
+The draft shows each origin beside its statement; the committee version hides the marks and keeps the annex of sources. With open points left, `--committee` still writes the document and prints a warning with the count per chapter. On update, the renderer lists the cited files that changed since the analysed commit; declared statements are kept. Model fields: `references/model.md`; what to read and ask per chapter: `references/chapters.md`.
 
 ## smart-commit
 
@@ -264,21 +324,8 @@ Turns uncommitted work into a series of atomic commits. Writes nothing but commi
 
 Respects an explicit index when the user asks to commit staged changes. Never uses `git add -A`, `git commit -a`, `--no-verify`, or rewrites pushed commits.
 
-## cap-screen-recording
 
-Records a scripted demo of an application window with the Cap CLI, edits it, and exports it. macOS only; requires Cap Desktop at `/Applications/Cap.app` with screen-recording permission.
 
-| Step | Behavior |
-| --- | --- |
-| Check | `cap-cli doctor --json` must report `captureReady: true` |
-| Stage | clean target window (dedicated Chrome app window for web UIs); `targets --json` gives the window id |
-| Record | `record start --window <id>` while a timeline script drives the app (HTTP endpoints, file edits, `osascript`) |
-| Edit | `project-config.json` in the `.cap` project: wallpaper background, padding, rounding, shadow, manual zoom segments; raw copy kept |
-| Export | `export --quality social` to MP4; optional GIF through Cap or ffmpeg with a palette |
-| Verify | frame grid of the raw segment and of the export, viewed before delivery |
-| Deliver | opens the project in Cap's editor with `open -a` unless told otherwise |
-
-Output goes to `<project-root>/media/<slug>.cap` with exports beside it. Asks before replacing an existing project and before committing `.cap` projects.
 
 ## Skill format
 

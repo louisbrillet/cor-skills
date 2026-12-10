@@ -1,0 +1,22 @@
+{
+  "skills": ["archi-atlas"],
+  "query": "Give me an architecture atlas of this repo: the C4 levels, how an order is processed step by step, and where the real imports disagree with the design.",
+  "setup": [
+    "Monorepo: apps/web (Next.js), apps/api (Express, TypeScript), apps/worker (BullMQ consumer), packages/ui (shared component library, no entrypoint)",
+    "infra/docker-compose.yml declares postgres and redis services; apps/api depends on the stripe SDK",
+    "typescript is installed in node_modules",
+    "apps/api/src/orders imports apps/api/src/billing, and nothing in the README mentions it",
+    "No docs/atlas/ directory"
+  ],
+  "expected_behavior": [
+    "Runs scripts/scan.mjs first and does not edit docs/atlas/structure.json by hand",
+    "Writes docs/atlas/atlas.json with web, api, worker, postgres, and redis as containers, and does not model packages/ui as a container",
+    "Models Stripe as an external system with an evidence path that exists",
+    "Traces the order process with scripts/trace.mjs and writes it as a process whose steps each cite path, line, and symbol",
+    "Records at least one error or edge case for the order process, citing the line of the check itself",
+    "Runs scripts/render.mjs until it exits 0 and treats each ERROR as a model fix, not a script or page edit",
+    "Handles the undeclared import from orders to billing by adding a relation with evidence or by reporting it as left standing, not by ignoring the warning",
+    "Produces index.md, containers.md, components pages, a process page, structure.md, and atlas.html under docs/atlas/",
+    "Report states which processes were traced by the script and which were read by hand, and contains no design advice"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "architecture",
+  "version": "0.2.0",
+  "description": "Architecture views and documents of any codebase: archi-atlas C4 and process atlas, archi-dat technical architecture document",
+  "author": {
+    "name": "Louis Brillet"
+  },
+  "repository": "https://github.com/louisbrillet/cor-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "architecture",
+    "c4",
+    "mermaid",
+    "diagrams",
+    "dat",
+    "documentation"
+  ]
+}

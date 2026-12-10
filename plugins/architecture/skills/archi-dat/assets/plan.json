@@ -1,0 +1,71 @@
+{
+  "chapters": [
+    { "key": "intro", "fr": "Objet du document", "en": "Purpose of the document", "sections": [
+      { "key": "intro.purpose", "fr": "Objet", "en": "Purpose", "required": true },
+      { "key": "intro.scope", "fr": "Périmètre", "en": "Scope", "required": true },
+      { "key": "intro.references", "fr": "Documents de référence", "en": "Reference documents", "required": false },
+      { "key": "intro.glossary", "fr": "Glossaire", "en": "Glossary", "required": false }
+    ] },
+    { "key": "context", "fr": "Contexte et enjeux", "en": "Context and stakes", "sections": [
+      { "key": "context.need", "fr": "Besoin et enjeux", "en": "Need and stakes", "required": true },
+      { "key": "context.actors", "fr": "Acteurs", "en": "Actors", "required": true, "auto": ["people"] },
+      { "key": "context.constraints", "fr": "Contraintes", "en": "Constraints", "required": true },
+      { "key": "context.assumptions", "fr": "Hypothèses", "en": "Assumptions", "required": false }
+    ] },
+    { "key": "nfr", "fr": "Exigences non fonctionnelles", "en": "Non-functional requirements", "sections": [
+      { "key": "nfr.availability", "fr": "Disponibilité", "en": "Availability", "required": true },
+      { "key": "nfr.performance", "fr": "Performance", "en": "Performance", "required": true },
+      { "key": "nfr.volumetry", "fr": "Volumétrie", "en": "Volumes", "required": true },
+      { "key": "nfr.continuity", "fr": "Continuité et reprise (RTO, RPO)", "en": "Continuity and recovery (RTO, RPO)", "required": true },
+      { "key": "nfr.security", "fr": "Exigences de sécurité", "en": "Security requirements", "required": true },
+      { "key": "nfr.compliance", "fr": "Conformité et réglementation", "en": "Compliance and regulation", "required": true }
+    ] },
+    { "key": "functional", "fr": "Architecture fonctionnelle", "en": "Functional architecture", "sections": [
+      { "key": "functional.context", "fr": "Contexte du système", "en": "System context", "required": true, "auto": ["figure:context", "externals"] },
+      { "key": "functional.processes", "fr": "Processus principaux", "en": "Main processes", "required": true, "auto": ["processes"] }
+    ] },
+    { "key": "application", "fr": "Architecture applicative", "en": "Application architecture", "sections": [
+      { "key": "application.containers", "fr": "Briques applicatives", "en": "Application building blocks", "required": true, "auto": ["figure:containers", "containers"] },
+      { "key": "application.components", "fr": "Composants", "en": "Components", "required": false },
+      { "key": "application.stack", "fr": "Technologies et versions", "en": "Technologies and versions", "required": true }
+    ] },
+    { "key": "data", "fr": "Architecture des données", "en": "Data architecture", "sections": [
+      { "key": "data.stores", "fr": "Stockages", "en": "Data stores", "required": true },
+      { "key": "data.classification", "fr": "Classification des données", "en": "Data classification", "required": true },
+      { "key": "data.retention", "fr": "Durées de conservation", "en": "Retention", "required": true },
+      { "key": "data.backup", "fr": "Sauvegarde des données", "en": "Data backup", "required": true }
+    ] },
+    { "key": "technical", "fr": "Architecture technique et déploiement", "en": "Technical architecture and deployment", "sections": [
+      { "key": "technical.environments", "fr": "Environnements", "en": "Environments", "required": true, "auto": ["environments"] },
+      { "key": "technical.infrastructure", "fr": "Infrastructure et déploiement", "en": "Infrastructure and deployment", "required": true, "auto": ["figure:deployment"] },
+      { "key": "technical.network", "fr": "Réseau et zones", "en": "Network and zones", "required": true },
+      { "key": "technical.sizing", "fr": "Dimensionnement", "en": "Sizing", "required": true }
+    ] },
+    { "key": "flows", "fr": "Matrice de flux", "en": "Flow matrix", "sections": [
+      { "key": "flows.matrix", "fr": "Flux", "en": "Flows", "required": true, "auto": ["figure:flows", "flows"] }
+    ] },
+    { "key": "security", "fr": "Sécurité", "en": "Security", "sections": [
+      { "key": "security.authn", "fr": "Authentification", "en": "Authentication", "required": true },
+      { "key": "security.authz", "fr": "Habilitations", "en": "Authorization", "required": true },
+      { "key": "security.secrets", "fr": "Gestion des secrets", "en": "Secrets management", "required": true },
+      { "key": "security.encryption", "fr": "Chiffrement", "en": "Encryption", "required": true },
+      { "key": "security.audit", "fr": "Traçabilité", "en": "Audit trail", "required": true }
+    ] },
+    { "key": "operations", "fr": "Exploitation", "en": "Operations", "sections": [
+      { "key": "operations.monitoring", "fr": "Supervision", "en": "Monitoring", "required": true },
+      { "key": "operations.logs", "fr": "Journalisation", "en": "Logging", "required": true },
+      { "key": "operations.backup", "fr": "Sauvegarde et restauration", "en": "Backup and restore", "required": true },
+      { "key": "operations.drp", "fr": "PRA et PCA", "en": "Disaster recovery and continuity", "required": true },
+      { "key": "operations.release", "fr": "Mise en production", "en": "Release process", "required": true },
+      { "key": "operations.cicd", "fr": "Intégration et déploiement continus", "en": "Continuous integration and deployment", "required": true }
+    ] },
+    { "key": "decisions", "fr": "Décisions d'architecture", "en": "Architecture decisions", "sections": [
+      { "key": "decisions.list", "fr": "Décisions", "en": "Decisions", "required": true, "auto": ["decisions"] }
+    ] },
+    { "key": "risks", "fr": "Risques, points ouverts et trajectoire", "en": "Risks, open points, and roadmap", "sections": [
+      { "key": "risks.list", "fr": "Risques", "en": "Risks", "required": true, "auto": ["risks"] },
+      { "key": "risks.open", "fr": "Points ouverts", "en": "Open points", "required": false, "auto": ["open-points"] },
+      { "key": "risks.roadmap", "fr": "Trajectoire", "en": "Roadmap", "required": false, "requiredWhenTarget": true }
+    ] }
+  ]
+}

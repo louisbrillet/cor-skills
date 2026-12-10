@@ -98,7 +98,7 @@ function action(name, description, inputSchema, run) {
   };
 }
 
-const PATH_PROP = { type: "string", description: "Artifact path relative to the repo root, e.g. .cor/plan.md, .cor/research_auth_options.md, docs/feature-map.md or docs/codebase-map.md." };
+const PATH_PROP = { type: "string", description: "Artifact path relative to the repo root, e.g. .cor/plan.md, .cor/research_auth_options.md, docs/feature-map.md or docs/architecture/index.md." };
 
 const canvas = createCanvas({
   id: CANVAS_ID,

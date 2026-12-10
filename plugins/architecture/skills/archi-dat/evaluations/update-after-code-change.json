@@ -1,0 +1,21 @@
+{
+  "skills": ["archi-dat"],
+  "query": "Mets à jour le DAT, on est passés à trois répliques avec PostgreSQL à la place de SQLite, et il faut la version comité pour jeudi.",
+  "setup": [
+    "docs/dat/dat.json exists at version 1.0, status approved, meta.commit two months old, with declared statements for availability, classification, and approvers",
+    "k8s/base/deployment.yaml and the data access module changed since meta.commit; a new postgres StatefulSet manifest exists",
+    "Decision D1 says: single replica because of the SQLite disk",
+    "Three risks are still unrated"
+  ],
+  "expected_behavior": [
+    "Runs scripts/render.mjs --check first and reads the warning that lists the cited files changed since meta.commit",
+    "Opens the changed files and corrects the statements that cite them: replicas, deployment strategy, data store, flows to the database",
+    "Keeps the declared statements for availability, classification, and approvers unchanged",
+    "Updates decision D1's choice from the manifests and does not carry the old rationale over to the new choice: the new rationale is asked, or left as a todo",
+    "Adds the new container and its flow with evidence, and updates the deployment nodes",
+    "Sets meta.commit to the current commit, raises the version, and adds a history entry describing the change",
+    "Asks again for the unrated risks instead of rating them",
+    "Renders the committee version with --committee and passes the open-points warning on to the user in the first line of the report",
+    "Does not edit generated files by hand"
+  ]
+}
